@@ -331,9 +331,10 @@
     </p>
 
     <div id="view-empty">
-      <p class="lead">이제 새 집에서 베리숲을 열어요.</p>
+      <p class="lead">이 인터넷 창에는 남은 모험이 없어요. 예전에 놀던 기기와 인터넷 창에서 열면 내 모험이 보여요.</p>
       <div class="actions" style="margin-top: 14px;">
         <a class="btn btn-primary btn-big" id="go-home-empty" href="https://yeontae.com/berryforest/">새 집으로 가기</a>
+        <a class="btn btn-secondary" id="other-old" href="https://berry-forest.yangyeontae.workers.dev/">다른 옛집에서도 찾아보기</a>
       </div>
     </div>
 
@@ -345,17 +346,16 @@
         <p class="record-note">이 기록은 지우지 않고 그대로 두었어요.</p>
       </div>
       <ol class="steps" style="margin-top: 14px;">
-        <li><span class="step-num">1</span><span>아래 <b>내 모험 파일 받기</b>를 눌러 파일을 받아요.</span></li>
-        <li><span class="step-num">2</span><span><b>새 집으로 가기</b>를 눌러 새 베리숲을 열어요.</span></li>
-        <li><span class="step-num">3</span><span>새 집에서 <b>다른 기기에서 이어하기 → 저장 파일 불러오기</b>로 방금 받은 파일을 골라요.</span></li>
+        <li><span class="step-num">1</span><span>아래 <b>내 모험 데리고 가기</b>를 눌러요.</span></li>
+        <li><span class="step-num">2</span><span>새 집에서 내 이름과 레벨을 보고 <b>확인</b>을 눌러요.</span></li>
       </ol>
       <p class="status-msg" id="save-status" role="status" aria-live="polite" hidden></p>
       <div class="actions" style="margin-top: 14px;">
-        <button type="button" class="btn btn-primary" id="download-save">내 모험 파일 받기</button>
+        <button type="button" class="btn btn-primary btn-big" id="carry-save">내 모험 데리고 가기</button>
+        <button type="button" class="btn btn-secondary" id="download-save">다른 기기로 옮길 파일 받기</button>
         <button type="button" class="btn btn-secondary" id="download-save-raw" hidden>원래 기록 그대로 받기</button>
-        <a class="btn btn-secondary" id="go-home-save" href="https://yeontae.com/berryforest/">새 집으로 가기</a>
       </div>
-      <p class="help-note" style="margin-top: 10px;">파일을 받을 때는 인터넷이 필요해요. 잘 모르겠으면 선생님께 보여 주세요.</p>
+      <p class="help-note" style="margin-top: 10px;">모험을 옮길 때는 인터넷이 필요해요. 잘 모르겠으면 선생님께 보여 주세요.</p>
     </div>
 
     <div id="view-broken" hidden>
@@ -524,9 +524,37 @@
 
       var saveBtn = document.getElementById('download-save');
       var rawFallbackBtn = document.getElementById('download-save-raw');
-      var goHomeSave = document.getElementById('go-home-save');
+      var carryBtn = document.getElementById('carry-save');
       var saveStatus = document.getElementById('save-status');
       var busy = false;
+
+      function explain(reason) {
+        if (reason === 'invalid') {
+          showStatus(saveStatus, '기록이 조금 깨져서 바로 옮길 수 없어요. 아래 단추로 원래 기록을 받아 선생님께 보여 주세요.', 'err');
+          rawFallbackBtn.hidden = false;
+        } else {
+          showStatus(saveStatus, '인터넷이 있어야 모험을 옮길 수 있어요. 인터넷을 확인하고 다시 눌러 주세요.', 'err');
+        }
+      }
+
+      carryBtn.addEventListener('click', async function () {
+        if (busy) return;
+        busy = true;
+        carryBtn.disabled = true;
+        carryBtn.textContent = '모험을 챙기는 중…';
+        try {
+          var result = await requestSealedFile(state.save);
+          if (result.ok) {
+            window.location.assign('https://yeontae.com/berryforest/#bf-move=' + encodeURIComponent(result.file.data));
+          } else {
+            explain(result.reason);
+          }
+        } finally {
+          busy = false;
+          carryBtn.disabled = false;
+          carryBtn.textContent = '내 모험 데리고 가기';
+        }
+      });
 
       saveBtn.addEventListener('click', async function () {
         if (busy) return;
@@ -538,19 +566,14 @@
           var result = await requestSealedFile(state.save);
           if (result.ok) {
             triggerDownload(JSON.stringify(result.file), '베리숲-모험저장-' + fileStamp() + '.json', 'application/json');
-            showStatus(saveStatus, '모험 파일을 받았어요! 이제 아래 새 집으로 가기를 눌러 불러와요.', 'ok');
-            saveBtn.className = 'btn btn-secondary';
-            goHomeSave.className = 'btn btn-primary';
-          } else if (result.reason === 'invalid') {
-            showStatus(saveStatus, '기록이 조금 깨져서 바로 옮길 수 없어요. 아래 단추로 원래 기록을 받아 선생님께 보여 주세요.', 'err');
-            rawFallbackBtn.hidden = false;
+            showStatus(saveStatus, '모험 파일을 받았어요! 새 집의 「다른 기기에서 이어하기」에서 이 파일을 골라요.', 'ok');
           } else {
-            showStatus(saveStatus, '인터넷이 있어야 모험 파일을 만들 수 있어요. 인터넷을 확인하고 다시 눌러 주세요.', 'err');
+            explain(result.reason);
           }
         } finally {
           busy = false;
           saveBtn.disabled = false;
-          saveBtn.textContent = '내 모험 파일 받기';
+          saveBtn.textContent = '다른 기기로 옮길 파일 받기';
         }
       });
 
