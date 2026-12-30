@@ -27,7 +27,8 @@
 |광장 · 케이크 마을|villages.ts:16|#FFE5EE|spring|
 |광장 · 저울 마을|villages.ts:17|#DFF4F5|river|
 |광장 · 삼각 지붕 마을|villages.ts:18|#FFE8D6|gold|
-|광장 · 별빛 마을|villages.ts:19|#DEDCF8|star|
+|광장 · 씨앗 마을|villages.ts:19|#D0EADE|spring|
+|광장 · 별빛 마을|villages.ts:20|#DEDCF8|star|
 |나눗셈숲 1 · 새싹 들판|stages.ts:2|#C9E7D4|spring|
 |나눗셈숲 2 · 버섯 오솔길|stages.ts:3|#D5E4D0|spring|
 |나눗셈숲 3 · 벚꽃 언덕|stages.ts:4|#F3DFE6|spring|
