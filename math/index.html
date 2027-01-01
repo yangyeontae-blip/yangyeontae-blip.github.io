@@ -7,9 +7,11 @@
   <meta name="description" content="베리를 모으며 1~6학년 수학을 배우는 포근한 3D 숲속 모험">
   <meta name="author" content="양연태">
   <meta name="copyright" content="Copyright 2026 양연태. All rights reserved.">
+  <link rel="canonical" href="https://yeontae.com/berryforest/">
   <title>베리의 숲 모험학교</title>
   <meta name="apple-mobile-web-app-title" content="베리의 숲 모험학교">
   <meta name="application-name" content="베리의 숲 모험학교">
+  <link rel="preload" href="./film/intro-2.jpg" as="image" fetchpriority="high">
   <link rel="preload" href="./fonts/forest/gowun.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="icon" type="image/png" href="./favicon-64.png">
   <link rel="manifest" href="./manifest.webmanifest">
@@ -49,11 +51,23 @@
     .boot-berry img{width:100%;height:100%;object-fit:contain;display:block}
     @keyframes bounce{to{transform:translateY(-8px) rotate(8deg)}}
   </style>
-  <script type="module" crossorigin src="./assets/index-C5yKVpEh.js"></script>
-  <link rel="modulepreload" crossorigin href="./assets/three-C1i2o5Vw.js">
-  <link rel="stylesheet" crossorigin href="./assets/index-DFSmBL27.css">
+  <script type="module" crossorigin src="./assets/index-B4Rn5sbZ.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/three-p-KyLzQN.js">
+  <link rel="stylesheet" crossorigin href="./assets/index-BDRnYVAf.css">
 </head>
 <body>
+  <script>
+    // 게임 프로그램을 받는 동안 인트로 영화를 먼저 틀어요. 프로그램이 켜지면 src/film.ts 가 그대로 이어받아요. 시험에서는 ?intro=1 일 때만.
+    if (!/github\.io$/.test(location.hostname) && (!navigator.webdriver || /[?&]intro=1/.test(location.search))) {
+      const early = document.createElement('div'), film = document.createElement('video');
+      early.id = 'film-early'; early.style.cssText = 'position:fixed;inset:0;z-index:100000;background:#10180f';
+      film.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover' + (innerHeight > innerWidth ? ';inset:auto;left:0;top:50%;height:min(100%,118vw);transform:translateY(-50%)' : '');
+      film.preload = 'auto'; film.muted = true; film.playsInline = true; film.setAttribute('playsinline', ''); film.setAttribute('muted', '');
+      film.poster = 'film/intro-2.jpg'; film.src = 'film/intro-2.mp4';
+      early.append(film); document.body.append(early); film.play().catch(() => {});
+      setTimeout(() => { if (early.id) early.remove(); }, 25000); // 이어받지 못하면 길을 막지 않게
+    }
+  </script>
   <main id="game"><div id="boot"><div><div class="boot-berry"><img src="./art/start-poster/emblem-berry.webp" alt="" width="76" height="76"></div><b>베리숲을 준비하고 있어요</b><span>나무와 친구들을 깨우는 중…</span></div></div></main>
   <script>
     (() => {
