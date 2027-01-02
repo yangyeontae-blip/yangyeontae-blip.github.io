@@ -45,7 +45,7 @@ async function cacheFirst(request) {
 self.addEventListener('fetch', event => {
   const { request } = event;
   const url = new URL(request.url);
-  if (request.method !== 'GET' || url.origin !== self.location.origin || url.pathname.includes('/api/') || url.pathname.includes('/film/')) return;
+  if (request.method !== 'GET' || url.origin !== self.location.origin || url.pathname.includes('/api/') || url.pathname.includes('/film/') || url.pathname.includes('/audio/theme/')) return;
   if (request.mode === 'navigate') event.respondWith(networkFirst(request));
   else if (url.pathname.includes('/assets/') || url.pathname.includes('/art/crayon/')) event.respondWith(cacheFirst(request));
   else event.respondWith(networkFirst(request));
